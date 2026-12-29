@@ -1,0 +1,67 @@
+name: Build Deep Sea Glass Widgets
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate Android SDK Tools
+        id: sdk
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -n 1)
+          PL=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -n 1)
+          echo "bt=$BT" >> "$GITHUB_OUTPUT"
+          echo "pl=$PL" >> "$GITHUB_OUTPUT"
+
+      - name: Build & Sign DeepSeaGlassWidgets.apk
+        run: |
+          BT="${{ steps.sdk.outputs.bt }}"
+          PL="${{ steps.sdk.outputs.pl }}"
+          mkdir -p build/classes build/dex
+
+          "$BT/aapt2" compile --dir res -o build/compiled.zip
+          "$BT/aapt2" link \
+            -I "$PL/android.jar" \
+            --manifest AndroidManifest.xml \
+            --java build/gen \
+            -o build/base.apk \
+            build/compiled.zip
+
+          find src build/gen -name '*.java' > build/sources.txt
+          javac --release 11 -cp "$PL/android.jar" -d build/classes @build/sources.txt
+          "$BT/d8" --lib "$PL/android.jar" --min-api 29 --output build/dex $(find build/classes -name '*.class')
+
+          cp build/base.apk build/unsigned.apk
+          (cd build/dex && zip -u ../unsigned.apk classes.dex)
+          "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+
+          keytool -genkeypair -v \
+            -keystore build/wg.jks -alias feka \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass fekawidgets -keypass fekawidgets \
+            -dname "CN=feka, O=fekaLab, C=ID"
+
+          "$BT/apksigner" sign \
+            --ks build/wg.jks \
+            --ks-pass pass:fekawidgets \
+            --key-pass pass:fekawidgets \
+            --ks-key-alias feka \
+            --out build/DeepSeaGlassWidgets.apk \
+            build/aligned.apk
+
+          "$BT/apksigner" verify build/DeepSeaGlassWidgets.apk
+          ls -lh build/DeepSeaGlassWidgets.apk
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: feka-deepsea-widgets
+          path: build/DeepSeaGlassWidgets.apk
