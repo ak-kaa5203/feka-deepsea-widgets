@@ -11,7 +11,12 @@ import android.graphics.Shader;
 
 final class GlassCardArt {
 
-    /** Rustify Deep Sea Soft Light Glass surface matching user's exact reference palette */
+    /**
+     * Liquid Specular (iOS 26 / HyperOS 4):
+     *   - Ultra-clear low-tint dark glass body so wallpaper & bokeh show through vibrantly
+     *   - Subtle diagonal top-left sheen + soft bottom-right bounce bloom
+     *   - Crisp DOUBLE Fresnel specular rim (sharp outer highlight + soft inner refraction bevel)
+     */
     static Bitmap newCardBitmap(int w, int h, float radius) {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
@@ -21,47 +26,51 @@ final class GlassCardArt {
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        // 1. Muted deep ocean teal translucent glass body (Rustify palette)
+        // 1. Low-tint Liquid Specular glass body
         p.setShader(new LinearGradient(
-                0, 0, 0, h,
-                new int[]{0xC81E3B4A, 0xD2081F2B, 0xDC05151E},
-                new float[]{0f, 0.54f, 1f},
+                0, 0, w * 0.3f, h,
+                new int[]{0x5C193342, 0x6E071822, 0x7A05121B},
+                new float[]{0f, 0.52f, 1f},
                 Shader.TileMode.CLAMP));
         c.drawRoundRect(r, rr, rr, p);
 
-        // 2. Cloudy inner frosted white sheen along top & bottom edges (< | > pill ref)
-        p.setShader(new LinearGradient(
-                0, 0, 0, h,
-                new int[]{0x2EFFFFFF, 0x05FFFFFF, 0x04FFFFFF, 0x24E2F1F5},
-                new float[]{0f, 0.25f, 0.74f, 1f},
-                Shader.TileMode.CLAMP));
-        c.drawRoundRect(r, rr, rr, p);
-
-        // 3. Soft upper-left Soft Light sheen bloom
-        float rad = Math.max(w, h) * 0.68f;
+        // 2. Diagonal top-left specular crescent (iOS 26 liquid light refraction)
+        float rad = Math.max(w, h) * 0.76f;
         p.setShader(new RadialGradient(
-                w * 0.16f, h * 0.10f, rad * 0.78f,
-                new int[]{0x24FFFFFF, 0x00FFFFFF},
+                w * 0.14f, h * 0.06f, rad * 0.80f,
+                new int[]{0x42FFFFFF, 0x0CFFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.42f, 1f},
+                Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, rr, rr, p);
+
+        // 3. Soft bottom-right bounce bloom
+        p.setShader(new RadialGradient(
+                w * 0.86f, h * 0.94f, rad * 0.72f,
+                new int[]{0x32DCECF2, 0x00DCECF2},
                 new float[]{0f, 1f},
                 Shader.TileMode.CLAMP));
         c.drawRoundRect(r, rr, rr, p);
 
-        // 4. Gentle bottom-center frosted bloom
-        p.setShader(new RadialGradient(
-                w * 0.52f, h * 0.98f, rad * 0.85f,
-                new int[]{0x28DCECF2, 0x00DCECF2},
-                new float[]{0f, 1f},
+        // 4. Inner soft refraction bevel (double-rim depth!)
+        float innerIn = inset + 3.4f;
+        RectF ir = new RectF(innerIn, innerIn, w - innerIn, h - innerIn);
+        float irr = Math.max(4f, rr - 3.4f);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.0f);
+        p.setShader(new LinearGradient(
+                ir.left, ir.top, ir.right, ir.bottom,
+                new int[]{0x42FFFFFF, 0x08FFFFFF, 0x06FFFFFF, 0x32DCF2FA},
+                new float[]{0f, 0.36f, 0.68f, 1f},
                 Shader.TileMode.CLAMP));
-        c.drawRoundRect(r, rr, rr, p);
+        c.drawRoundRect(ir, irr, irr, p);
 
-        // 5. Delicate translucent white specular edge rim
+        // 5. Crisp outer Fresnel specular rim (brightest top-left & bottom-right)
+        p.setStrokeWidth(2.8f);
         p.setShader(new LinearGradient(
                 r.left, r.top, r.right, r.bottom,
-                new int[]{0x7AFFFFFF, 0x22FFFFFF, 0x1AFFFFFF, 0x5EE2F1F5},
-                new float[]{0f, 0.34f, 0.68f, 1f},
+                new int[]{0xCEFFFFFF, 0x26FFFFFF, 0x1CFFFFFF, 0xA4EAF8FF},
+                new float[]{0f, 0.32f, 0.68f, 1f},
                 Shader.TileMode.CLAMP));
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(3.0f);
         c.drawRoundRect(r, rr, rr, p);
 
         return bmp;
@@ -102,10 +111,10 @@ final class GlassCardArt {
         for (int i = 0; i < count; i++) {
             float x = startX + i * spacing;
             if (i == active) {
-                p.setColor(0xE8F0F9FF);
+                p.setColor(0xF0F4FBFF);
                 c.drawRoundRect(new RectF(x - 10f, cy - 4.5f, x + 10f, cy + 4.5f), 4.5f, 4.5f, p);
             } else {
-                p.setColor(0x48E2F1F5);
+                p.setColor(0x4EE2F1F5);
                 c.drawCircle(x, cy, 4.5f, p);
             }
         }
