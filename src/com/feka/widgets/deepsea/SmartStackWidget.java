@@ -67,11 +67,34 @@ public class SmartStackWidget extends AppWidgetProvider {
 
     private RemoteViews buildViews(Context ctx, int id) {
         int W = 520, H = 520;
-        Bitmap bmp = GlassCardArt.newCardBitmap(W, H, 74f);
-        Canvas c = new Canvas(bmp);
-
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int page = sp.getInt("page_" + id, 0) % PAGE_COUNT;
+
+        // Distinct rich color palettes per carousel page (no monotonous all-same glass!)
+        Bitmap bmp;
+        switch (page) {
+            case 1: // Forest Emerald (Battery)
+                bmp = GlassCardArt.newThemedCard(W, H, 74f,
+                        0xE80D2B22, 0xEE081B15, 0xF205120E,
+                        0x3834D399, 0xA86EE7B7, 0x6610B981);
+                break;
+            case 2: // Obsidian Slate (System)
+                bmp = GlassCardArt.newThemedCard(W, H, 74f,
+                        0xE8171C28, 0xEE0F131B, 0xF20A0C12,
+                        0x3438BDF8, 0xA8BAE6FD, 0x66818CF8);
+                break;
+            case 3: // Warm Dusk Plum/Espresso (Calendar)
+                bmp = GlassCardArt.newThemedCard(W, H, 74f,
+                        0xE8241926, 0xEE171019, 0xF20F0A11,
+                        0x30F59E0B, 0xA8FDE68A, 0x66C084FC);
+                break;
+            default: // Deep Midnight Indigo (Clock, matches Noctalia!)
+                bmp = GlassCardArt.newThemedCard(W, H, 74f,
+                        0xE815152C, 0xEE0E0F20, 0xF2090915,
+                        0x34818CF8, 0xB8C4B5FD, 0x70A5B4FC);
+                break;
+        }
+        Canvas c = new Canvas(bmp);
 
         switch (page) {
             case 1: drawBatteryPage(ctx, c, W, H); break;

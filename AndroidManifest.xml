@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.feka.widgets.deepsea"
-    android:versionCode="3"
-    android:versionName="2.1.0">
+    android:versionCode="4"
+    android:versionName="2.2.0">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -11,6 +11,20 @@
     <application
         android:label="Deep Sea Glass Widgets"
         android:allowBackup="false">
+
+        <receiver
+            android:name=".NoctaliaFetchBannerWidget"
+            android:label="Noctalia aka@munch Banner (4×1)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_banner" />
+        </receiver>
 
         <receiver
             android:name=".SmartStackWidget"
@@ -31,7 +45,7 @@
 
         <receiver
             android:name=".ClockBatteryPillWidget"
-            android:label="Deep Sea Clock &amp; Battery Pill (2×1)"
+            android:label="Live Clock Seconds Pill (2×1)"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

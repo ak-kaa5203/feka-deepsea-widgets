@@ -14,11 +14,10 @@ import android.graphics.Typeface;
 import android.provider.AlarmClock;
 import android.widget.RemoteViews;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-
-/** HyperOS 4 style 2x1 Clock + Battery Pill (Rustify Deep Sea Soft Light Glass) */
+/**
+ * 2x1 Live Clock Pill with native TextClock (ticks EVERY SECOND natively, 0% battery/CPU polling!)
+ * Styled with warm dark charcoal-slate matte surface (contrasts nicely with Liquid Glass folders!).
+ */
 public class ClockBatteryPillWidget extends AppWidgetProvider {
 
     @Override
@@ -40,35 +39,31 @@ public class ClockBatteryPillWidget extends AppWidgetProvider {
 
     private RemoteViews buildViews(Context ctx) {
         int W = 520, H = 248;
-        Bitmap bmp = GlassCardArt.newCardBitmap(W, H, 124f);
+        Bitmap bmp = GlassCardArt.newThemedCard(
+                W, H, 124f,
+                0xEC1A1C24, 0xF0111319, 0xF40B0C11,
+                0x2EF59E0B, 0x88FDE68A, 0x66A5B4FC);
         Canvas c = new Canvas(bmp);
 
-        String time = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
         int[] bat = SmartStackWidget.readBattery(ctx);
         boolean chg = bat[2] == 1;
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
-        p.setTextSize(102f);
-        p.setLetterSpacing(-0.02f);
-        p.setColor(0xFFF2FAFC);
-        c.drawText(time, 52f, 160f, p);
-
-        // Subtle divider
-        p.setColor(0x32E2F1F5);
-        c.drawRect(334f, 56f, 337f, H - 56f, p);
+        // Subtle divider before battery ring
+        p.setColor(0x30E2E8F0);
+        c.drawRect(364f, 62f, 367f, H - 62f, p);
 
         // Mini battery ring right
-        float rCx = 424f, rCy = H * 0.5f, rRad = 54f;
-        GlassCardArt.drawRing(c, rCx, rCy, rRad, 12f, bat[0], 0x2CE2F1F5, chg ? 0xFF34D399 : 0xFF7DD3FC);
+        float rCx = 438f, rCy = H * 0.5f, rRad = 48f;
+        GlassCardArt.drawRing(c, rCx, rCy, rRad, 11f, bat[0], 0x2CE2E8F0, chg ? 0xFF34D399 : 0xFFF59E0B);
 
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Typeface.create("sans-serif-bold", Typeface.BOLD));
-        p.setTextSize(30f);
+        p.setTextSize(26f);
         p.setColor(Color.WHITE);
-        c.drawText(bat[0] + "%", rCx, rCy + 11f, p);
+        c.drawText(bat[0] + "%", rCx, rCy + 10f, p);
 
-        RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_canvas);
+        RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_live_clock_pill);
         rv.setImageViewBitmap(R.id.card_image, bmp);
 
         Intent open = new Intent(AlarmClock.ACTION_SHOW_ALARMS);
